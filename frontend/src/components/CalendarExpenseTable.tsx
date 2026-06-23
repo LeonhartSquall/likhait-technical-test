@@ -9,6 +9,7 @@ import { getCategoryEmoji } from "../constants/categoryEmojis";
 import { COLORS } from "../constants/colors";
 import { Button, Modal, Pagination } from "../vibes";
 import { ExpenseForm } from "./ExpenseForm.tsx";
+import { ConfirmDialog } from "./ConfirmDialog";
 import { deleteExpense, updateExpense } from "../services/api";
 
 interface CalendarExpenseTableProps {
@@ -27,6 +28,7 @@ export function CalendarExpenseTable({
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [deletingExpense, setDeletingExpense] = useState<Expense | null>(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const totalPages = Math.ceil(expenses.length / ITEMS_PER_PAGE);
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
@@ -45,6 +47,7 @@ export function CalendarExpenseTable({
 
   const confirmDelete = async () => {
     if (!deletingExpense) return;
+    setIsDeleting(true);
     try {
       await deleteExpense(deletingExpense.id);
       setIsDeleteModalOpen(false);
@@ -53,6 +56,8 @@ export function CalendarExpenseTable({
     } catch (error) {
       console.error("Failed to delete expense:", error);
       alert("Failed to delete expense");
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -204,46 +209,23 @@ export function CalendarExpenseTable({
         )}
       </Modal>
 
-      <Modal
+      <ConfirmDialog
         isOpen={isDeleteModalOpen}
         onClose={() => {
           setIsDeleteModalOpen(false);
           setDeletingExpense(null);
         }}
+        onConfirm={confirmDelete}
         title="Delete Expense"
-      >
-        <div style={{ padding: "1rem 0" }}>
-          <p style={{ marginBottom: "1.5rem", color: COLORS.text.primary }}>
-            Are you sure you want to delete this expense?
-          </p>
-          {deletingExpense && (
-            <p style={{ marginBottom: "1.5rem", color: COLORS.text.secondary }}>
-              <strong>{deletingExpense.description}</strong> -{" "}
-              {formatCurrency(deletingExpense.amount)}
-            </p>
-          )}
-          <div
-            style={{
-              display: "flex",
-              gap: "0.5rem",
-              justifyContent: "flex-end",
-            }}
-          >
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setIsDeleteModalOpen(false);
-                setDeletingExpense(null);
-              }}
-            >
-              Cancel
-            </Button>
-            <Button variant="danger" onClick={confirmDelete}>
-              Delete
-            </Button>
-          </div>
-        </div>
-      </Modal>
+        message={
+          deletingExpense
+            ? `Are you sure you want to delete "${deletingExpense.description}" - ${formatCurrency(deletingExpense.amount)}?`
+            : "Are you sure you want to delete this expense?"
+        }
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        isLoading={isDeleting}
+      />
     </>
   );
 }
