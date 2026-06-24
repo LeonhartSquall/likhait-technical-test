@@ -52,7 +52,10 @@ export function useExpenseForm({ initialData, onSubmit }: UseExpenseFormProps) {
       // Business rule: Users cannot create expenses for future dates
       const selectedDate = new Date(formData.date);
       const today = new Date();
-      today.setHours(0, 0, 0, 0); // Reset time to compare only dates
+      
+      // Reset both to midnight for accurate date-only comparison
+      selectedDate.setHours(0, 0, 0, 0);
+      today.setHours(0, 0, 0, 0);
       
       if (selectedDate > today) {
         newErrors.date = "Future dates are not allowed";
