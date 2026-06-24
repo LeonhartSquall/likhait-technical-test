@@ -1,7 +1,14 @@
+# API controller for managing expense records
+# Handles CRUD operations for expenses with category associations
 class Api::ExpensesController < ApplicationController
+  # GET /api/expenses
+  # Returns all expenses, optionally filtered by year and month
+  # NOTE: Expenses are ordered by created_at DESC (not by expense date)
+  # Query params: year (integer), month (integer)
   def index
     expenses = Expense.includes(:category).order(created_at: :desc)
 
+    # Filter expenses by year and month if provided
     if params[:year].present? && params[:month].present?
       year = params[:year].to_i
       month = params[:month].to_i
@@ -15,6 +22,9 @@ class Api::ExpensesController < ApplicationController
     render json: expenses.map { |expense| format_expense(expense) }
   end
 
+  # POST /api/expenses
+  # Creates a new expense record
+  # Required params: description, amount, category_id, date
   def create
     expense = Expense.new(expense_params)
 
@@ -25,6 +35,8 @@ class Api::ExpensesController < ApplicationController
     end
   end
 
+  # PATCH/PUT /api/expenses/:id
+  # Updates an existing expense
   def update
     expense = Expense.find(params[:id])
 
@@ -35,6 +47,8 @@ class Api::ExpensesController < ApplicationController
     end
   end
 
+  # DELETE /api/expenses/:id
+  # Deletes an expense record
   def destroy
     expense = Expense.find(params[:id])
     expense.destroy
@@ -43,10 +57,14 @@ class Api::ExpensesController < ApplicationController
 
   private
 
+  # Strong parameters for expense creation/update
+  # Permits: description, amount, category_id, date
   def expense_params
     params.require(:expense).permit(:description, :amount, :category_id, :date)
   end
 
+  # Formats expense object for JSON response
+  # Returns: Hash with expense details including category name
   def format_expense(expense)
     {
       id: expense.id,
