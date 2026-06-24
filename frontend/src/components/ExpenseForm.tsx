@@ -2,9 +2,9 @@
  * Form component for adding/editing expenses
  */
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { ExpenseFormData } from "../types";
-import { EXPENSE_CATEGORIES } from "../constants/categories";
+import { fetchCategories } from "../services/api";
 import { TextField, SelectBox, Button } from "../vibes";
 import { useExpenseForm } from "../hooks/useExpenseForm";
 
@@ -13,6 +13,8 @@ interface ExpenseFormProps {
   onSubmit: (data: ExpenseFormData) => Promise<void>;
   onCancel?: () => void;
   submitLabel?: string;
+  onOpenCategoryModal?: () => void;
+  refreshTrigger?: number; // Increment this to trigger category refresh
 }
 
 export function ExpenseForm({
@@ -20,12 +22,28 @@ export function ExpenseForm({
   onSubmit,
   onCancel,
   submitLabel = "Add Expense",
+  onOpenCategoryModal,
+  refreshTrigger = 0,
 }: ExpenseFormProps) {
-  const { formData, errors, isSubmitting, handleChange, handleSubmit } =
-    useExpenseForm({
-      initialData,
-      onSubmit,
-    });
+  const [categories, setCategories] = useState<Array<{ id: number; name: string }>>([]);
+
+  const { formData, errors, isSubmitting, handleChange, handleSubmit } = useExpenseForm({
+    initialData,
+    onSubmit,
+  });
+
+  useEffect(() => {
+    loadCategories();
+  }, [refreshTrigger]); // Reload when refreshTrigger changes
+
+  const loadCategories = async () => {
+    try {
+      const data = await fetchCategories();
+      setCategories(data);
+    } catch (error) {
+      console.error("Failed to load categories:", error);
+    }
+  };
 
   const formStyle: React.CSSProperties = {
     display: "flex",
@@ -39,9 +57,9 @@ export function ExpenseForm({
     marginTop: "0.5rem",
   };
 
-  const categoryOptions = EXPENSE_CATEGORIES.map((category) => ({
-    value: category,
-    label: category,
+  const categoryOptions = categories.map((category) => ({
+    value: category.name,
+    label: category.name,
   }));
 
   return (
@@ -69,15 +87,27 @@ export function ExpenseForm({
         required
       />
 
-      <SelectBox
-        label="Category"
-        options={categoryOptions}
-        value={formData.category}
-        onChange={(e) => handleChange("category", e.target.value)}
-        error={errors.category}
-        fullWidth
-        required
-      />
+      <div>
+        <SelectBox
+          label="Category"
+          options={categoryOptions}
+          value={formData.category}
+          onChange={(e) => handleChange("category", e.target.value)}
+          error={errors.category}
+          fullWidth
+          required
+        />
+        {onOpenCategoryModal && (
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={onOpenCategoryModal}
+            style={{ marginTop: "0.5rem", width: "100%" }}
+          >
+            Add Category
+          </Button>
+        )}
+      </div>
 
       <TextField
         label="Date"

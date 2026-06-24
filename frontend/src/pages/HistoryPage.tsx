@@ -15,6 +15,7 @@ const HistoryPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
+  const [categoryRefreshTrigger, setCategoryRefreshTrigger] = useState(0);
 
   // Get year and month from URL params, default to current date if not provided
   const getInitialYearMonth = () => {
@@ -202,13 +203,18 @@ const HistoryPage: React.FC = () => {
         <ExpenseForm
           onSubmit={handleAddExpense}
           onCancel={() => setIsModalOpen(false)}
+          onOpenCategoryModal={() => setIsCategoryModalOpen(true)}
+          refreshTrigger={categoryRefreshTrigger}
         />
       </Modal>
 
       <AddCategoryModal
         isOpen={isCategoryModalOpen}
         onClose={() => setIsCategoryModalOpen(false)}
-        onSuccess={fetchExpenses}
+        onSuccess={() => {
+          setCategoryRefreshTrigger(prev => prev + 1); // Trigger category refresh
+          setIsCategoryModalOpen(false);
+        }}
       />
     </div>
   );
