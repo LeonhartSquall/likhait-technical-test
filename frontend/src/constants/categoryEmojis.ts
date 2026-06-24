@@ -5,12 +5,13 @@
 export const CATEGORY_EMOJIS: Record<string, string> = {
   Food: "🍔",
   Transportation: "🚗",
-  Entertainment: "🎬",
   Shopping: "🛍️",
+  Entertainment: "🎬",
   Bills: "📄",
   Healthcare: "🏥",
   Education: "📚",
   Travel: "✈️",
+  Personal: "👤",
   Other: "📦",
 };
 

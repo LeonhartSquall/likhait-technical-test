@@ -47,6 +47,19 @@ export function useExpenseForm({ initialData, onSubmit }: UseExpenseFormProps) {
 
     if (!formData.date) {
       newErrors.date = "Date is required";
+    } else {
+      // Validate that expense date is not in the future
+      // Business rule: Users cannot create expenses for future dates
+      const selectedDate = new Date(formData.date);
+      const today = new Date();
+      
+      // Reset both to midnight for accurate date-only comparison
+      selectedDate.setHours(0, 0, 0, 0);
+      today.setHours(0, 0, 0, 0);
+      
+      if (selectedDate > today) {
+        newErrors.date = "Future dates are not allowed";
+      }
     }
 
     setErrors(newErrors);
